@@ -31,17 +31,15 @@
 <body>
 <center>
 <div class="c1"><%--@elvariable id="user" type="java.util.Map"--%>
-	<h2>${username}账号管理</h2><%--@elvariable id="sum" type="int"--%>
+	<h2>账号管理</h2><%--@elvariable id="sum" type="int"--%>
 	<table border="1" class="table table-striped table-bordered table-condensed table-hover">
 		<tr><%--@elvariable id="bar" type="java.lang.String"--%>
-			<td colspan="${fn:length(top)-2+1}" align="left">当前用户:&nbsp;<span
-					class="fonts2">${user.t_realname}</span>&nbsp;权限:${user.rank}&nbsp;<a
-					href="Logout">注销</a>&nbsp;共${sum}个${username}&nbsp;<a href="courseList">返回</a></td>
-			<td align="center" colspan="2">${bar}</td>
+			<td colspan="${fn:length(top)}" align="left">当前用户:&nbsp;<span
+					class="fonts2">${user.name}</span></td>
+			<td align="center" >${bar}</td>
 		</tr>
 		<tr class="fonts3"><%--@elvariable id="translate" type="java.util.Map"--%>
 		<c:forEach var="temp" items="${top}">
-			<c:set scope="page" var="temp" value="${temp=='aid'?'assn_name':temp}"/>
 			<td>${translate.get(temp)}</td>
 		</c:forEach>
 			<td>操作</td>
@@ -49,29 +47,24 @@
 		<c:forEach var="temp" items="${list}">
 		<tr><%--@elvariable id="aidmap" type="java.util.Map"--%>
 			<c:forEach var="key" items="${top}">
-				<c:if test="${key=='aid'}" var="if1" scope="page">
-					<td>${aidmap.get(temp.get(key).toString())}</td>
-				</c:if>
-				<c:if test="${key=='password'||key=='t_password'}" var="if2" scope="page">
+				<c:if test="${key=='password'}" var="if1" scope="page">
 					<td><span class="yc">${temp.get(key)}</span></td>
 				</c:if>
-				<c:if test="${not if1 && not if2}">
+				<c:if test="${key=='rank'}" var="if2" scope="page"><%--@elvariable id="parameters" type="java.util.LinkedHashMap"--%>
+					<td>${parameters.get("2").get(temp.get(key))}</td>
+				</c:if>
+				<c:if test="${not if1 and not if2}">
 					<td>${temp.get(key)}</td>
 				</c:if>
 			</c:forEach>
-			<c:set scope="page" var="name2" value="${username=='教师'?temp.get('t_realname'):temp.get('realname')}"/>
 			<td align="center">
-				<a onClick="return deleteDemo(`${name2}`)" href="userDel?${top[0]}=${temp.get(top[0])}" class="fonts4">删除</a>|
-				<a href="userReset?${top[0]}=${temp.get(top[0])}">重置密码</a>
+				<a onClick="return deleteDemo(`${temp.get('name')}`)" href="userDel?${top[0]}=${temp.get(top[0])}" class="fonts4">删除</a>|
+				<a href="userReset?${top[0]}=${temp.get(top[0])}">重置密码</a>|
+				<a href="userChangeRank?${top[0]}=${temp.get(top[0])}">修改权限</a>
 			</td>
 		</tr>
 		</c:forEach>
-		<c:if test="${username=='教师'}" var="if3" scope="page">
-			<tr><td colspan="${fn:length(top)+1}" align="center"><a class="fonts1" href="reg">添加教师账号</a></td></tr>
-		</c:if>
-		<c:if test="${not if3}">
-			<tr><td colspan="${fn:length(top)+1}" align="center">&nbsp;</td></tr>
-		</c:if>
+		<tr><td colspan="${fn:length(top)+1}" align="center"><a class="fonts1" href="userInsert">添加账号</a></td></tr>
 	</table>
 </div>
 </center>

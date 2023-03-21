@@ -6,46 +6,30 @@
 <%--@elvariable id="user" type="java.util.Map"--%>
 <%--@elvariable id="cidmap" type="java.util.Map"--%>
 <head>
-    <title>${user.rank}用户信息修改</title>
+    <title>${user.name}用户信息修改</title>
     <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/style.css">
     <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/media.css">
+	<style type="text/css">.fonts2 {background-color: #EBEBE4;}</style>
 </head>
 <body>
 <center>
 <div class="message">
 <form name="form" action="UserChange" method="post" onsubmit="return NotNull(this);">
 	<table width="317"><%--@elvariable id="top" type="java.lang.String"--%>
-		<tr><td colspan="2" class="title">${user.rank}用户信息修改</td></tr>
+		<tr><td colspan="2" class="title">${user.name}用户信息修改</td></tr>
 		<tr><td width="100" align="right"></td><td width="217"></td></tr>
 <c:forEach var="st" items="${top}">
-	<c:if test="${st=='password'||st=='t_password'}" var="if1" scope="page">
+	<c:if test="${st=='password'}" var="if1" scope="page">
 		<tr><td align="right">${translate.get(st)}:</td><td><input name="${st}0" type="password"></td></tr>
 		<tr><td align="right">新密码:</td><td><input name="${st}" type="password"></td></tr>
 		<tr><td align="right">确认密码:</td><td><input name="${st}2" type="password"></td></tr>
 	</c:if>
-	<c:if test="${st=='aid'}" var="if2" scope="page">
-		<tr>
-			<td align="right">所属社团:</td>
-			<td><%--@elvariable id="aidkey" type="java.lang.String"--%>
-				<select name="${st}" id="sort" size="1">
-					<c:forEach var="key" items="${aidkey}"><%--@elvariable id="aidmap" type="java.util.Map"--%>
-						<option value='${key}'<c:if test="${user.aid == key}"> selected = "selected"</c:if>>
-								${aidmap.get(key)}</option>
-					</c:forEach>
-				</select>
-			</td>
-		</tr>
-		<c:if test="${cidmap.size()>0}"><tr><td></td><td>*所在社团有选课,不能更改社团!</td></tr></c:if>
-	</c:if>
-	<c:if test="${st=='sex'||st=='t_sex'}" var="if3" scope="page">
-		<tr>
-			<td align="right">${translate.get(st)}:</td>
-			<td><input name="${st}" type="radio" value="男" <c:if test="${user.get(st) == '男'}">checked</c:if>>男
-				<input name="${st}" type="radio" value="女" <c:if test="${user.get(st) == '女'}">checked</c:if>>女
-			</td>
+	<c:if test="${st=='rank'}" var="if2" scope="page"><%--@elvariable id="parameters" type="java.util.LinkedHashMap"--%>
+		<tr><td align="right">${translate.get(st)}:</td>
+			<td><input name="${st}" type="text" value="${parameters.get("2").get(user.get(st))}" readonly="readonly" class="fonts2"></td>
 		</tr>
 	</c:if>
-	<c:if test="${not if1 && not if2 && not if3}">
+	<c:if test="${not if1 and not if2}">
 		<tr><td align="right">${translate.get(st)}:</td>
 			<td><input name="${st}" type="text" value="${user.get(st)}"></td>
 		</tr>
@@ -54,7 +38,7 @@
 		<tr><td colspan="2" align="center" style="padding-top: 10px">
 				<input name="start" type="submit" value="修改" class="botton">
 				<input name="reset" type="reset" value="重置" class="botton">
-				<a href="courseList"><input name="button" type="button" value="返回" class="botton"></a>
+				<a href="userList"><input name="button" type="button" value="返回" class="botton"></a>
 			</td>
 		</tr>
 	</table>
@@ -63,7 +47,10 @@
 </center>
 <script type="text/javascript">
     //判断是否为空(动态)
-    function NotNull() {
+    /**
+	 * @return {boolean}
+	 */
+	function NotNull() {
         var flag = 0, sum = "";
         <c:forEach var="st" items="${top}">
         <c:if test="${st=='password'||st=='t_password'}" var="if1" scope="page">
@@ -88,19 +75,7 @@
             flag = 1;
         }
         </c:if>
-        <c:if test="${st=='aid'}" var="if2" scope="page">
-        if (form.${st}.value == "") {
-            sum += "所属社团不能为空\n";
-            form.${st}.focus();
-            flag = 1;
-        }
-        if (form.${st}.value != ${user.aid} && ${cidmap.size()} != 0) {
-            sum += "所在社团有选课,不能更改社团!\n";
-            form.${st}.focus();
-            flag = 1;
-        }
-        </c:if>
-        <c:if test="${not if1 && not if2}">
+        <c:if test="${not if1}">
         if (form.${st}.value == "") {
             sum += "${translate.get(st)}不能为空\n";
             form.${st}.focus();
